@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SRH Schools - Online Admission</title>
+
+<!-- PDF Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  padding: 20px;
+}
+
+/* login screen */
+#loginScreen{
+  position:fixed;
+  inset:0;
+  background:#000000dd;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:999;
+}
+
+.login-box{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  text-align:center;
+}
+
+/* logo (unchanged from your previous version) */
+.logo-container {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.logo {
+  font-size: 42px;
+  font-weight: bold;
+  color: #ffffff;
+  text-shadow:
+    1px 1px 0 #00bcd4,
+    2px 2px 0 #0097a7,
+    3px 3px 0 #006064,
+    0 0 20px #00eaff;
+  animation: floatGlow 2.5s ease-in-out infinite;
+}
+
+@keyframes floatGlow {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+  100% { transform: translateY(0px); }
+}
+
+.container {
+  background: white;
+  max-width: 900px;
+  margin: auto;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+h2 { text-align: center; color: #203a43; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+label { font-weight: bold; }
+
+input, select, textarea {
+  width: 100%;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.full { grid-column: span 2; }
+
+button {
+  margin-top: 15px;
+  padding: 12px;
+  width: 100%;
+  background: #203a43;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+button:hover { background: #2c5364; }
+
+.success {
+  text-align: center;
+  color: green;
+  display: none;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <h3>Login</h3>
+    <input id="user" placeholder="Username"><br><br>
+    <input id="pass" type="password" placeholder="Password"><br><br>
+    <button onclick="login()">Login</button>
+  </div>
+</div>
+
+<div class="logo-container">
+  <div class="logo">SRH Schools.org</div>
+</div>
+
+<div class="container">
+<h2>Student Admission Form</h2>
+
+<form id="form">
+<div class="form-grid">
+
+<label>First Name</label>
+<input type="text" required>
+
+<label>Last Name</label>
+<input type="text" required>
+
+<label>Date of Birth</label>
+<input type="date" required>
+
+<label>Age</label>
+<input type="number" required>
+
+<label>Gender</label>
+<select required>
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+
+<label>Nationality</label>
+<input type="text">
+
+<label>B-Form / Student ID</label>
+<input type="text">
+
+<label>Previous School Name</label>
+<input type="text">
+
+<label>Applying For Class</label>
+<select>
+<option>Primary</option>
+<option>Middle</option>
+<option>High School</option>
+<option>College</option>
+</select>
+
+<label>Parent/Guardian Name</label>
+<input type="text">
+
+<label>Parent Phone Number</label>
+<input type="tel">
+
+<label>Email Address</label>
+<input type="email">
+
+<label>Emergency Contact</label>
+<input type="tel">
+
+<label class="full">Home Address</label>
+<textarea class="full"></textarea>
+
+<label class="full">Medical Information / Allergies</label>
+<textarea class="full"></textarea>
+
+<label class="full">Additional Notes</label>
+<textarea class="full"></textarea>
+
+</div>
+
+<button type="submit">Submit Admission</button>
+<button type="button" onclick="generatePDF()">Download PDF</button>
+
+</form>
+
+<div class="success" id="success">
+✅ Admission submitted successfully!
+</div>
+
+</div>
+
+<script>
+// LOGIN SYSTEM
+function login(){
+  if(document.getElementById("user").value &&
+     document.getElementById("pass").value){
+    document.getElementById("loginScreen").style.display="none";
+  }
+}
+
+// LOCAL STORAGE AUTO SAVE
+const form = document.getElementById("form");
+const fields = form.querySelectorAll("input, textarea, select");
+
+fields.forEach((field,i)=>{
+  field.value = localStorage.getItem("field"+i) || "";
+  field.addEventListener("input",()=>{
+    localStorage.setItem("field"+i, field.value);
+  });
+});
+
+// FORM SUBMIT
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+  document.getElementById("success").style.display = "block";
+});
+
+// PDF GENERATION
+function generatePDF(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  let y = 10;
+  fields.forEach((field,i)=>{
+    doc.text(`${i+1}: ${field.value}`, 10, y);
+    y += 8;
+  });
+
+  doc.save("admission.pdf");
+}
+</script>
+
+</body>
+</html>
